@@ -1,0 +1,26 @@
+services:
+  bioinsight:
+    build:
+      context: .
+      target: full
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - workspace:/app/data
+  ollama:
+    image: ollama/ollama:${OLLAMA_TAG:-latest}
+    profiles: [ai]
+    network_mode: "service:bioinsight"
+    depends_on:
+      bioinsight:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: "127.0.0.1:11434"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - models:/root/.ollama
+volumes:
+  workspace:
+  models:

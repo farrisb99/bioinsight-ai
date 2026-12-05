@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!requirements*.txt
+!portfolio_demo.py
+!app.py
+!bioinsight/
+!bioinsight/*.py
+!.streamlit/
+!.streamlit/config.toml

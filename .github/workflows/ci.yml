@@ -1,0 +1,36 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-agent.txt
+            requirements-mlops.txt
+      - run: python -m pip install -r requirements.txt -r requirements-agent.txt -r requirements-mlops.txt
+      - run: python -m pytest -q
+  container:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target: [full, demo]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker build --target ${{ matrix.target }} --tag bioinsight-test .
+      - name: Smoke-test image
+        run: |
+          docker run -d --name bioinsight-test -p 127.0.0.1:8501:8501 bioinsight-test
+          curl --fail --retry 12 --retry-all-errors --retry-delay 2 http://127.0.0.1:8501/_stcore/health
+      - if: always()
+        run: docker logs bioinsight-test || true
